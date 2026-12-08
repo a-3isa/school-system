@@ -66,7 +66,16 @@ class _GateState extends State<Gate> {
   @override
   void initState() {
     super.initState();
+    widget.api.onSessionEnded = _sessionEnded;
     _load();
+  }
+
+  /// Signed out elsewhere: back to the sign-in screen, closing anything open over the home screen.
+  void _sessionEnded() {
+    if (!mounted) return;
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    _pushOn = false;
+    setState(() => _me = null);
   }
 
   @override
@@ -80,6 +89,7 @@ class _GateState extends State<Gate> {
 
   @override
   void dispose() {
+    if (widget.api.onSessionEnded == _sessionEnded) widget.api.onSessionEnded = null;
     _push.dispose();
     super.dispose();
   }

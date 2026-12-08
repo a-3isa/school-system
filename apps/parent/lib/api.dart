@@ -35,6 +35,10 @@ class Api {
 
   Future<void> signOut() => _prefs.remove(_tokenKey);
 
+  /// Called once when the server refuses this phone's sign-in (signed out on another device, or the
+  /// account was closed), so the app can go back to the sign-in screen instead of showing stale data.
+  void Function()? onSessionEnded;
+
   /// Ends every sign-in this parent has, on every device. This phone signs out afterwards.
   Future<void> signOutEverywhere() => post('/auth/sign-out-everywhere');
 
@@ -55,7 +59,10 @@ class Api {
       final msg = data is Map && data['message'] != null
           ? (data['message'] is List ? (data['message'] as List).join(' ') : data['message'].toString())
           : 'Something went wrong (${res.statusCode}).';
-      if (res.statusCode == 401) await signOut();
+      if (res.statusCode == 401 && signedIn) {
+        await signOut();
+        onSessionEnded?.call();
+      }
       throw ApiException(res.statusCode, msg);
     }
     return data;

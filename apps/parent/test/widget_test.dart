@@ -1368,6 +1368,37 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
+    test('a refused request with a token ends the session once; a refused sign-in does not', () async {
+      SharedPreferences.setMockInitialValues({'token': 't'});
+      final api = Api(await SharedPreferences.getInstance(), MockClient((req) async => http.Response('{"message":"Sign in first."}', 401)));
+      var ended = 0;
+      api.onSessionEnded = () => ended++;
+      await expectLater(api.get('/parent/children'), throwsA(isA<ApiException>()));
+      expect(ended, 1);
+      expect(api.signedIn, isFalse);
+      await expectLater(api.login('dina@example.com', 'wrong'), throwsA(isA<ApiException>())); // no token any more
+      expect(ended, 1);
+    });
+
+    testWidgets('returns to sign-in when the session was ended on another device', (tester) async {
+      clock = () => DateTime.utc(2026, 10, 1, 7);
+      addTearDown(() => clock = DateTime.now);
+      final inner = school();
+      var ended = false;
+      var refused = 0;
+      final client = MockClient((req) async => ended
+          ? (++refused, http.Response('{"message":"Sign in first."}', 401)).$2
+          : http.Response.fromStream(await inner.send(http.Request(req.method, req.url)..headers.addAll(req.headers)..bodyBytes = req.bodyBytes)));
+      await start(tester, {'lang': 'en', 'token': 't'}, client);
+      expect(find.text('Sign in'), findsNothing);
+      ended = true; // "Sign out of all devices" on the other phone
+      await tester.pump(const Duration(seconds: 31)); // Today refreshes every 30 seconds
+      await tester.pumpAndSettle();
+      expect(refused, greaterThan(0)); // the app did ask, and was refused
+      expect(find.text('Sign in'), findsWidgets); // not the old screen under a banner
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('a push that arrives while the app is open refreshes what it shows', (tester) async {
       clock = () => DateTime.utc(2026, 10, 1, 7);
       addTearDown(() => clock = DateTime.now);
