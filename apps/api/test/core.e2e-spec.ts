@@ -291,6 +291,12 @@ describe('Phase 1 core (e2e)', () => {
     const audit = await admin.get('/api/audit').expect(200);
     const actions = audit.body.map((a: any) => a.action);
     expect(actions).toEqual(expect.arrayContaining(['student.create', 'guardian.add', 'timetable.create', 'module.features']));
+    // Each entry says who made the change, by name; one with no actor says so.
+    const created = audit.body.find((a: any) => a.action === 'student.create');
+    expect(created.actor).toEqual({ name: 'Samia Adel', honorific: null, role: 'SCHOOL_ADMIN' });
+    await prisma.auditLog.create({ data: { schoolId, actorId: null, action: 'student.update', entity: 'student' } });
+    const nobody = (await admin.get('/api/audit').expect(200)).body.find((a: any) => a.actorId === null);
+    expect(nobody.actor).toBeNull();
   });
 
   it('compresses replies for clients that accept it', async () => {

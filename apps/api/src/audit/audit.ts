@@ -21,12 +21,17 @@ export class AuditController {
 
   @Roles(Role.SCHOOL_ADMIN)
   @Get()
-  list(@SchoolId() schoolId: string, @Query('entity') entity?: string) {
-    return this.prisma.auditLog.findMany({
+  /** The latest changes, each with who made it (`actor` is null when no one is recorded). */
+  async list(@SchoolId() schoolId: string, @Query('entity') entity?: string) {
+    const rows = await this.prisma.auditLog.findMany({
       where: { schoolId, ...(entity ? { entity } : {}) },
       orderBy: { createdAt: 'desc' },
       take: 200,
     });
+    const ids = [...new Set(rows.map((r) => r.actorId).filter((id): id is string => !!id))];
+    const users = await this.prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, honorific: true, role: true } });
+    const byId = new Map(users.map(({ id, ...u }) => [id, u]));
+    return rows.map((r) => ({ ...r, actor: (r.actorId && byId.get(r.actorId)) || null }));
   }
 }
 

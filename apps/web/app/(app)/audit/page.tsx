@@ -27,7 +27,7 @@ function detailsText(data: unknown): string {
 }
 
 export default function AuditPage() {
-  const { t, x } = useI18n();
+  const { t, x, staff } = useI18n();
   const log = useApi<any[]>('/audit');
   const [filter, setFilter] = useState<Filter>('all');
   const area = (action: string) => AREA[action.split('.')[0]] ?? 'setup';
@@ -41,11 +41,14 @@ export default function AuditPage() {
       <div className="panel scroll">
         {rows.length ? (
           <table style={{ minWidth: 640 }}>
-            <thead><tr><th>{t.audit.when}</th><th>{t.audit.what}</th><th>{t.audit.details}</th></tr></thead>
+            <thead><tr><th>{t.audit.when}</th><th>{t.audit.who}</th><th>{t.audit.what}</th><th>{t.audit.details}</th></tr></thead>
             <tbody>
               {rows.map((a) => (
                 <tr key={a.id}>
                   <td className="num muted" style={{ whiteSpace: 'nowrap' }}>{dateTimeCairo(a.createdAt)}</td>
+                  <td style={{ whiteSpace: 'nowrap' }}>
+                    {a.actor ? <>{x(staff(a.actor))}<div className="small muted">{t.roles[a.actor.role as keyof typeof t.roles] ?? a.actor.role}</div></> : <span className="muted">—</span>}
+                  </td>
                   <td className="strong" style={{ fontSize: 14 }}>{t.audit.actions[a.action as keyof typeof t.audit.actions] ?? a.action}</td>
                   <td className="small muted" style={{ maxWidth: 520, overflowWrap: 'anywhere' }}>{a.data ? x(detailsText(a.data)) : ''}</td>
                 </tr>

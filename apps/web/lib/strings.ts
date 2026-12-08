@@ -486,7 +486,7 @@ export const en = {
   },
   audit: {
     sub: 'Who changed what, and when · the latest 200 entries', all: 'All', attendance: 'Attendance', people: 'People', setup: 'Setup',
-    when: 'When', what: 'What', details: 'Details', none: 'Nothing recorded yet.',
+    when: 'When', who: 'Who', what: 'What', details: 'Details', none: 'Nothing recorded yet.',
     actions: {
       'attendance.mark': 'Marked attendance', 'attendance.away': 'Marked a trip', 'excuse.submit': 'A parent sent an excuse', 'excuse.approve': 'Accepted an excuse', 'excuse.reject': 'Rejected an excuse', 'exception.resolve': 'Resolved a follow-up',
       'student.create': 'Added a student', 'student.update': 'Changed a student', 'student.import': 'Imported from Excel',
@@ -1028,7 +1028,7 @@ export const ar: Dict = {
   },
   audit: {
     sub: 'من غيّر ماذا ومتى · آخر 200 عملية', all: 'الكل', attendance: 'الحضور', people: 'الأشخاص', setup: 'الإعداد',
-    when: 'الوقت', what: 'ماذا', details: 'التفاصيل', none: 'لم يُسجل شيء بعد.',
+    when: 'الوقت', who: 'مَن', what: 'ماذا', details: 'التفاصيل', none: 'لم يُسجل شيء بعد.',
     actions: {
       'attendance.mark': 'سجّل الحضور', 'attendance.away': 'سجّل رحلة', 'excuse.submit': 'أرسل ولي أمر عذرًا', 'excuse.approve': 'قُبل عذر', 'excuse.reject': 'رُفض عذر', 'exception.resolve': 'أنهى متابعة',
       'student.create': 'أضاف طالبًا', 'student.update': 'عدّل بيانات طالب', 'student.import': 'استورد من Excel',
