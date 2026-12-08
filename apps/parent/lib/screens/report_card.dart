@@ -95,7 +95,7 @@ class _ReportCardScreenState extends State<ReportCardScreen> {
           fact(s.name, studentName),
           fact(s.studentIdLabel, ltr(student['code'] as String)),
           fact(s.classLabel, ltr(cls['name'] as String)),
-          fact(s.yearGroupLabel, cls['gradeName'] as String),
+          fact(s.yearGroupLabel, (s.isAr && (cls['gradeNameAr'] as String?)?.isNotEmpty == true ? cls['gradeNameAr'] : cls['gradeName']) as String),
           fact(s.yearLabel, ltr((snap['year'] as Map)['name'] as String)),
           fact(s.termLabel, s.termLong(snap['term'] as int)),
         ]),

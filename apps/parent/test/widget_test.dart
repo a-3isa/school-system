@@ -782,7 +782,7 @@ void main() {
         };
     Map<String, Object?> snapshot() => {
           'student': {'id': 's1', 'name': 'Layla Hussein', 'nameAr': 'ليلى حسين', 'code': '2026-0001', 'gender': 'FEMALE'},
-          'class': {'name': '4/1', 'gradeName': 'Primary 4', 'system': null},
+          'class': {'name': '4/1', 'gradeName': 'Primary 4', 'gradeNameAr': 'الصف الرابع الابتدائي', 'system': null},
           'year': {'name': '2026/2027'},
           'term': 1,
           'subjects': [
@@ -903,6 +903,8 @@ void main() {
       expect(find.text('شهادة الفصل الدراسي'), findsOneWidget);
       expect(find.text('مدرسة وادي النيل للغات'), findsOneWidget);
       expect(find.text('ليلى حسين'), findsOneWidget);
+      expect(find.text('الصف الرابع الابتدائي'), findsOneWidget); // the year group in Arabic, not «Primary 4»
+      expect(find.text('Primary 4'), findsNothing);
       expect(find.text('جيد جدًا'), findsWidgets);
       expect(find.text('الرياضيات'), findsOneWidget); // the subject's Arabic name on the card
       expect(find.text('مس Hana Nabil'), findsOneWidget); // under it

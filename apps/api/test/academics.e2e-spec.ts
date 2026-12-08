@@ -331,9 +331,10 @@ describe('Academics (e2e)', () => {
         })),
       });
       await admin.patch('/api/school', { principalName: 'Dr. Amal Fawzy' }).expect(200);
+      await prisma.grade.updateMany({ where: { schoolId, name: 'Grade 4' }, data: { nameAr: 'الصف الرابع' } });
       const s = (await t1.get(`/api/academics/report-cards/${id.cardAli}`).expect(200)).body.snapshot;
       expect(s.student).toEqual(expect.objectContaining({ name: 'Ali Test', code: 'A1', gender: 'MALE' }));
-      expect(s.class).toEqual({ name: '4-A', gradeName: 'Grade 4', system: null });
+      expect(s.class).toEqual({ name: '4-A', gradeName: 'Grade 4', gradeNameAr: 'الصف الرابع', system: null });
       expect(s.year).toEqual({ name: '2000-2099' });
       expect(s.subjects.map((x: any) => [x.name, x.percent, x.band?.label ?? null, x.comment, x.teacher])).toEqual([
         ['English', null, null, 'Good progress in reading.', 'Ms. Sherif'],
@@ -341,7 +342,8 @@ describe('Academics (e2e)', () => {
       ]);
       expect(s.overall).toEqual({ percent: 67.5, band: expect.objectContaining({ label: 'Good' }) });
       expect(s.attendance).toEqual(expect.objectContaining({ present: 1, late: 1, absent: 1, excused: 0, onTrip: 0 }));
-      expect(s.attendance.days).toBeGreaterThan(0);
+      // The days the school took attendance, not every school day since the term began.
+      expect(s.attendance.days).toBe(3);
       expect(s).toEqual(expect.objectContaining({ classTeacher: 'Ms. Sherif', classTeacherComment: 'A kind and helpful boy.', principalComment: 'Keep it up, Ali.', principalName: 'Dr. Amal Fawzy' }));
       expect(s.school).toEqual({ name: 'Academics School', nameAr: null });
     });

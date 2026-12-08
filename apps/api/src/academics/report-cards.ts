@@ -75,7 +75,7 @@ export class ReportCardsService {
   private async context(schoolId: string, classId: string, yearId: string, term: number) {
     const [school, cls, year] = await Promise.all([
       this.prisma.school.findUniqueOrThrow({ where: { id: schoolId }, select: { id: true, name: true, nameAr: true, timezone: true, schoolDays: true, principalName: true } }),
-      this.prisma.class.findFirst({ where: { id: classId, schoolId }, include: { grade: { select: { name: true } }, homeroomTeacher: { select: { name: true, honorific: true } } } }),
+      this.prisma.class.findFirst({ where: { id: classId, schoolId }, include: { grade: { select: { name: true, nameAr: true } }, homeroomTeacher: { select: { name: true, honorific: true } } } }),
       this.prisma.academicYear.findFirst({ where: { id: yearId, schoolId } }),
     ]);
     if (!cls) throw new NotFoundException('Class not found.');
@@ -101,8 +101,11 @@ export class ReportCardsService {
     const out = new Map<string, Counts>(studentIds.map((id) => [id, { present: 0, late: 0, absent: 0, excused: 0, onTrip: 0, days: 0 }]));
     if (!range || range.from > today) return out;
     const to = range.to < today ? range.to : today;
-    const [days, records] = await Promise.all([
+    const between = { gte: new Date(`${range.from}T00:00:00Z`), lte: new Date(`${to}T00:00:00Z`) };
+    const [open, taken, records] = await Promise.all([
       this.calendar.openDays(ctx.school, range.from, to),
+      // The days the school took attendance at all: a school that starts mid-term counts from then.
+      this.prisma.attendanceRecord.findMany({ where: { schoolId: ctx.school.id, date: between }, distinct: ['date'], select: { date: true } }),
       this.prisma.attendanceRecord.findMany({ where: { schoolId: ctx.school.id, studentId: { in: studentIds }, date: { gte: new Date(`${range.from}T00:00:00Z`), lte: new Date(`${to}T00:00:00Z`) } }, select: { studentId: true, date: true, status: true } }),
     ]);
     const byDay = new Map<string, AttendanceStatus[]>();
@@ -111,7 +114,9 @@ export class ReportCardsService {
       byDay.set(key, [...(byDay.get(key) ?? []), r.status]);
     }
     for (const [key, statuses] of byDay) out.get(key.split('|')[0])![dayStatus(statuses)]++;
-    for (const c of out.values()) c.days = days.length;
+    const takenOn = new Set(taken.map((t) => isoDate(t.date)));
+    const days = open.filter((d) => takenOn.has(d)).length;
+    for (const c of out.values()) c.days = days;
     return out;
   }
 
@@ -127,7 +132,7 @@ export class ReportCardsService {
     if (familyOf(ctx.cls.system) === 'AMERICAN') total.gpa = gpaOf(subjects.map((s) => s.band));
     return {
       student: { id: student.id, name: `${student.firstName} ${student.lastName}`, nameAr: student.nameAr, code: student.code, gender: student.gender },
-      class: { name: ctx.cls.name, gradeName: ctx.cls.grade.name, system: ctx.cls.system },
+      class: { name: ctx.cls.name, gradeName: ctx.cls.grade.name, gradeNameAr: ctx.cls.grade.nameAr, system: ctx.cls.system },
       year: { name: ctx.year.name },
       term: ctx.term as 1 | 2,
       subjects: subjects.map(({ exact: _exact, ...s }) => s),

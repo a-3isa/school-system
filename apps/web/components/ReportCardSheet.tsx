@@ -8,7 +8,7 @@ export interface Band { min: number; label: string; labelAr: string; gpa?: numbe
 /** What a report card says, as the API sends it (see ReportSnapshot in the API). */
 export interface Snapshot {
   student: { id: string; name: string; nameAr: string | null; code: string; gender: string | null };
-  class: { name: string; gradeName: string; system: string | null };
+  class: { name: string; gradeName: string; gradeNameAr?: string | null; system: string | null };
   year: { name: string };
   term: 1 | 2;
   subjects: { subjectId: string; name: string; nameAr: string | null; percent: number | null; band: Band | null; comment: string | null; teacher: string | null }[];
@@ -55,7 +55,7 @@ export function ReportCardSheet({ s, draft }: { s: Snapshot; draft?: boolean }) 
         <div><dt>{t.common.name}</dt><dd>{x(studentName)}</dd></div>
         <div><dt>{t.acad.studentId}</dt><dd><bdi dir="ltr">{s.student.code}</bdi></dd></div>
         <div><dt>{t.acad.classLabel}</dt><dd>{x(s.class.name)}</dd></div>
-        <div><dt>{t.acad.yearGroupLabel}</dt><dd>{x(s.class.gradeName)}</dd></div>
+        <div><dt>{t.acad.yearGroupLabel}</dt><dd>{lang === 'ar' && s.class.gradeNameAr ? s.class.gradeNameAr : x(s.class.gradeName)}</dd></div>
         <div><dt>{t.acad.yearLabel}</dt><dd>{x(s.year.name)}</dd></div>
         <div><dt>{t.acad.termLabel}</dt><dd>{t.acad.term(s.term)}</dd></div>
       </dl>

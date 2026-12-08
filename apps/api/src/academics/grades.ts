@@ -105,7 +105,7 @@ export function gpaOf(bands: (Band | null)[]): number | null {
 /** What a report card says, frozen when it is published (decision T5). */
 export interface ReportSnapshot {
   student: { id: string; name: string; nameAr: string | null; code: string; gender: string | null };
-  class: { name: string; gradeName: string; system: string | null };
+  class: { name: string; gradeName: string; gradeNameAr?: string | null; system: string | null };
   year: { name: string };
   term: 1 | 2;
   subjects: { subjectId: string; name: string; nameAr: string | null; percent: number | null; band: Band | null; comment: string | null; teacher: string | null }[];
