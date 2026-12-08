@@ -147,6 +147,24 @@ describe('Manual attendance (e2e)', () => {
     expect(res.body.map((r: any) => r.status)).toEqual(['PRESENT', 'LATE']);
   });
 
+  it('opens a register on a day without school read-only, saying why', async () => {
+    const register = () => admin.get(`/api/attendance/classes/${classId}/periods/${p1}?date=${yesterday}`).expect(200);
+    const dow = new Date(`${yesterday}T00:00:00Z`).getUTCDay();
+    await admin.patch('/api/school', { schoolDays: [0, 1, 2, 3, 4, 5, 6].filter((d) => d !== dow) }).expect(200);
+    try {
+      expect((await register()).body).toEqual(expect.objectContaining({ canEdit: false, schoolDay: false, readOnlyReason: 'That day isn’t a school day.' }));
+    } finally {
+      await admin.patch('/api/school', { schoolDays: [0, 1, 2, 3, 4, 5, 6] }).expect(200);
+    }
+    const holiday = await prisma.holiday.create({ data: { schoolId, name: 'Armed Forces Day', fromDate: new Date(`${yesterday}T00:00:00Z`), toDate: new Date(`${yesterday}T00:00:00Z`) } });
+    try {
+      expect((await register()).body).toEqual(expect.objectContaining({ canEdit: false, schoolDay: false, readOnlyReason: 'There’s no school that day: Armed Forces Day.' }));
+    } finally {
+      await prisma.holiday.delete({ where: { id: holiday.id } });
+    }
+    expect((await register()).body).toEqual(expect.objectContaining({ canEdit: true, schoolDay: true })); // an ordinary past day, for an admin
+  });
+
   it('leaves marking a class away on a past day to admins', async () => {
     const grade = (await admin.get('/api/grades')).body[0];
     const homeroom = (await admin.post('/api/classes', { name: '4-C', gradeId: grade.id, homeroomTeacherId: sherifId }).expect(201)).body.id;

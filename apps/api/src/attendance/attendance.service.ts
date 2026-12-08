@@ -9,7 +9,7 @@ import { localParts, zonedTime } from '../common/time';
 import { LocationsService } from '../devices/locations';
 import { rulesFor } from '../devices/rules';
 import { dbDate, isoDate, weekday } from '../common/dates';
-import { SchoolCalendar } from '../setup/calendar';
+import { DayStatus, SchoolCalendar } from '../setup/calendar';
 import { toMinutes } from '../common/validation';
 
 export interface Mark {
@@ -20,6 +20,11 @@ export interface Mark {
 
 /** Statuses that mean the child is accounted for at school today. */
 const ACCOUNTED: AttendanceStatus[] = [AttendanceStatus.PRESENT, AttendanceStatus.LATE, AttendanceStatus.ON_TRIP, AttendanceStatus.EXCUSED];
+
+/** Why a register can't be marked on a day without school: the same words the save answers with. */
+export function closedReason(day: DayStatus): string {
+  return day.name ? `There’s no school that day: ${day.name}.` : 'That day isn’t a school day.';
+}
 
 @Injectable()
 export class AttendanceService {
@@ -82,6 +87,10 @@ export class AttendanceService {
       this.prisma.attendanceRecord.findMany({ where: { classId, periodId, date: dbDate(date) }, include: { markedBy: { select: { name: true, honorific: true } } } }),
       this.school(schoolId),
     ]);
+    // A day without school can't be marked, so its register opens read-only and says why.
+    const day = await this.calendar.day(school, date);
+    const canEdit = access.canEdit && day.open;
+    const readOnlyReason = day.open ? access.why : closedReason(day);
     const byStudent = new Map(records.map((r) => [r.studentId, r]));
     const live = await this.liveRoom(schoolId, school, slot, date, students.map((s) => s.id));
     // Where an absent child's excuse stands (the latest one that covers this day).
@@ -99,8 +108,9 @@ export class AttendanceService {
       period: slot.period,
       lesson: slot.lesson ? { subject: slot.lesson.subject.name, room: slot.lesson.room, teacher: slot.lesson.teacher } : null,
       mode: school.attendanceMode,
-      canEdit: access.canEdit,
-      readOnlyReason: access.why,
+      canEdit,
+      readOnlyReason,
+      schoolDay: day.open,
       lessonState: live?.state ?? null,
       gatewayWorking: live?.gatewayWorking ?? false,
       students: students.map((s) => {
@@ -178,7 +188,7 @@ export class AttendanceService {
     const day = dbDate(date);
     const school = await this.school(schoolId);
     const status = await this.calendar.day(school, date);
-    if (!status.open) throw new BadRequestException(status.name ? `There’s no school that day: ${status.name}.` : 'That day isn’t a school day.');
+    if (!status.open) throw new BadRequestException(closedReason(status));
     const slot = await this.loadSlot(schoolId, classId, periodId, date);
     const access = await this.access(user, schoolId, slot, date, now);
     if (!access.canEdit) throw new ForbiddenException(access.why);

@@ -125,7 +125,7 @@ export function AttendanceList({ classId, periodId, date, crumb }: { classId: st
         {isToday && periods.data && <DayRuler periods={periods.data} current={r.period.id} />}
       </header>
 
-      {!r.canEdit && <Note tone="warn">{date < todayCairo() ? t.att.readOnlyPast : r.readOnlyReason}</Note>}
+      {!r.canEdit && <Note tone="warn">{r.schoolDay !== false && date < todayCairo() ? t.att.readOnlyPast : x(r.readOnlyReason ?? '')}</Note>}
 
       <section className="summary">
         <div className="summary-line">
