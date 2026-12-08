@@ -1,12 +1,12 @@
 // Fills a running API with a demo school (sample data) for trying the dashboard.
 //
-//   OWNER_EMAIL=... OWNER_PASSWORD=... npx ts-node scripts/demo.ts [--api http://localhost:3000]
+//   OWNER_EMAIL=... OWNER_PASSWORD=... npx ts-node scripts/demo-plain.ts [--api http://localhost:3000]
 //
 // Creates "Nile Valley Language School (no straps)" with an admin (admin@plain.school / demo-admin-1),
-// two teachers (hana@plain.school, sherif@plain.school / demo-teacher-1), classes, rooms,
+// four teachers (hana@, mona@, karim@ and sherif@plain.school / demo-teacher-1), classes, rooms,
 // periods, a timetable, 24 students with parents (parent1@plain.school … parent23@plain.school;
 // some mothers have two children) and one guardian (guardian24@plain.school), all with the
-// password demo-parent-1, gateways and straps.
+// password demo-parent-1. No smart bands and no readers: teachers take the register by hand.
 import { deflateSync } from 'zlib';
 
 const api = (process.argv.includes('--api') ? process.argv[process.argv.indexOf('--api') + 1] : 'http://localhost:3000') + '/api';
@@ -87,6 +87,8 @@ async function main() {
   await A('PATCH', `/staff/${me.id}`, { honorific: 'MS' });
   const hana = await A('POST', '/staff', { name: 'Hana Nabil', honorific: 'MS', role: 'TEACHER', email: 'hana@plain.school', password: 'demo-teacher-1' });
   const sherif = await A('POST', '/staff', { name: 'Sherif Kamal', honorific: 'MR', role: 'TEACHER', email: 'sherif@plain.school', password: 'demo-teacher-1' });
+  const mona = await A('POST', '/staff', { name: 'Mona Saeed', honorific: 'MS', role: 'TEACHER', email: 'mona@plain.school', password: 'demo-teacher-1' });
+  const karim = await A('POST', '/staff', { name: 'Karim Fawzy', honorific: 'MR', role: 'TEACHER', email: 'karim@plain.school', password: 'demo-teacher-1' });
   // An Egyptian primary school: Primary 1–6, two classes of Primary 4 (4/1 and 4/2) in the languages system.
   const grades: any[] = await A('POST', '/grades/egypt', { stages: ['PRIMARY'] });
   const g4 = grades.find((g) => g.name === 'Primary 4');
@@ -99,7 +101,13 @@ async function main() {
   const r205 = await A('POST', '/rooms', { name: 'Room 205' });
   const lab = await A('POST', '/rooms', { name: 'Science lab', kind: 'LAB' });
   const subjects: Record<string, any> = {};
-  for (const s of ['Math', 'Arabic', 'English', 'Science']) subjects[s] = await A('POST', '/subjects', { name: s });
+  const subjectAr: Record<string, string> = { Math: 'الرياضيات', Arabic: 'اللغة العربية', English: 'اللغة الإنجليزية', Science: 'العلوم' };
+  for (const s of ['Math', 'Arabic', 'English', 'Science']) subjects[s] = await A('POST', '/subjects', { name: s, nameAr: subjectAr[s] });
+  // Primary 4 studies these four subjects. The school gives each subject a teacher, class by class, and the lessons follow.
+  for (const s of Object.values(subjects)) await A('PUT', `/grades/${g4.id}/subjects/${s.id}`, {});
+  for (const [cls, who] of [[c4a, { Math: hana, Science: hana, Arabic: mona, English: mona }], [c4b, { Math: karim, Science: karim, Arabic: sherif, English: sherif }]] as const) {
+    for (const [name, teacher] of Object.entries(who)) await A('PUT', '/timetable/assign', { classId: cls.id, subjectId: subjects[name].id, teacherId: teacher.id });
+  }
   const times = [['08:00', '08:45'], ['08:45', '09:30'], ['09:50', '10:35'], ['10:35', '11:20'], ['11:40', '12:25'], ['12:25', '13:10']];
   const periods: any[] = [];
   for (const [i, [startTime, endTime]] of times.entries()) periods.push(await A('POST', '/periods', { number: i + 1, startTime, endTime }));
@@ -110,8 +118,8 @@ async function main() {
       const [a, b] = plan[(i + day) % plan.length];
       const aInLab = a === 'Science';
       const bInLab = b === 'Science' && !aInLab;
-      await A('POST', '/timetable', { classId: c4a.id, dayOfWeek: day, periodId: p.id, roomId: aInLab ? lab.id : r204.id, subjectId: subjects[a].id, teacherId: a === 'Math' || a === 'Science' ? hana.id : undefined });
-      await A('POST', '/timetable', { classId: c4b.id, dayOfWeek: day, periodId: p.id, roomId: bInLab ? lab.id : r205.id, subjectId: subjects[b].id, teacherId: b === 'English' || b === 'Arabic' ? sherif.id : undefined });
+      await A('POST', '/timetable', { classId: c4a.id, dayOfWeek: day, periodId: p.id, roomId: aInLab ? lab.id : r204.id, subjectId: subjects[a].id });
+      await A('POST', '/timetable', { classId: c4b.id, dayOfWeek: day, periodId: p.id, roomId: bInLab ? lab.id : r205.id, subjectId: subjects[b].id });
     }
   }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { apiAuditActions, apiModuleNames } from './serverMessages';
-import { ar, en } from './strings';
+import { ar, arN, en } from './strings';
 
 type Tree = { [key: string]: unknown };
 // Some keys have dots in them (audit.actions['guardian.add']), so paths use another separator.
@@ -71,5 +71,17 @@ describe('the dashboard’s words', () => {
       .filter((p) => typeof p.node === 'string' && singular.test(p.node as string))
       .map((p) => `${p.path}: ${p.node}`);
     expect(found).toEqual([]);
+  });
+
+  it('counts in Arabic: none, one, two, a few and many', () => {
+    const students = (n: number) => arN(n, 'طالب واحد', 'طالبان', 'طلاب', 'طالبًا', 'طالب');
+    expect(students(0)).toBe('0 طالب');
+    expect(students(1)).toBe('طالب واحد');
+    expect(students(2)).toBe('طالبان');
+    expect(students(3)).toBe('3 طلاب');
+    expect(students(10)).toBe('10 طلاب');
+    expect(students(11)).toBe('11 طالبًا');
+    expect(students(24)).toBe('24 طالبًا');
+    expect(students(103)).toBe('103 طلاب');
   });
 });
