@@ -81,6 +81,15 @@ export function mean(values: (number | null)[]): number | null {
 /** One decimal place, for showing and for the report-card snapshot. */
 export const round1 = (n: number) => Math.round(n * 10) / 10;
 
+/**
+ * A percentage to show beside its band: one decimal, but never rounded up into the next band.
+ * 84.99 shows as 84.9 next to "Very good", not as 85, where "Excellent" starts.
+ */
+export function shownPercent(pct: number, bands: Band[]): number {
+  const rounded = round1(pct);
+  return bandOf(rounded, bands) === bandOf(pct, bands) ? rounded : Math.floor(pct * 10) / 10;
+}
+
 /** The overall percentage: the plain average of the subject percentages, to one decimal. */
 export function overall(subjects: (number | null)[]): number | null {
   const m = mean(subjects);
@@ -96,7 +105,7 @@ export function gpaOf(bands: (Band | null)[]): number | null {
 /** What a report card says, frozen when it is published (decision T5). */
 export interface ReportSnapshot {
   student: { id: string; name: string; nameAr: string | null; code: string; gender: string | null };
-  class: { name: string; gradeName: string; system: string | null };
+  class: { name: string; gradeName: string; gradeNameAr?: string | null; system: string | null };
   year: { name: string };
   term: 1 | 2;
   subjects: { subjectId: string; name: string; nameAr: string | null; percent: number | null; band: Band | null; comment: string | null; teacher: string | null }[];

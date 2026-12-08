@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma, SchoolSystem } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { Band, bandOf, bandsFor, MarkItem, round1, subjectPercent } from './grades';
+import { Band, bandOf, bandsFor, MarkItem, shownPercent, subjectPercent } from './grades';
 
 type AssessmentWithMarks = Prisma.AssessmentGetPayload<{ include: { marks: true } }>;
 
@@ -24,7 +24,7 @@ export function percentsFor(studentId: string, assessments: AssessmentWithMarks[
 
 /** A percentage with its band, as the screens show them: one decimal, band found from the unrounded value. */
 export function shown(pct: number | null, bands: Band[]) {
-  return pct === null ? { percent: null, band: null } : { percent: round1(pct), band: bandOf(pct, bands) };
+  return pct === null ? { percent: null, band: null } : { percent: shownPercent(pct, bands), band: bandOf(pct, bands) };
 }
 
 @Injectable()

@@ -11,7 +11,7 @@ import { defined } from '../common/validation';
 import { NotificationsService } from '../notifications/notifications';
 import { SchoolCalendar } from '../setup/calendar';
 import { AcademicsAccess, CANT_MARK } from './access';
-import { bandOf, MarkItem, round1, subjectPercent } from './grades';
+import { bandOf, MarkItem, shownPercent, subjectPercent } from './grades';
 import { numberOf, ScoreService } from './scores';
 
 export const EXAM_KINDS: AssessmentKind[] = [AssessmentKind.MIDTERM, AssessmentKind.FINAL];
@@ -326,7 +326,7 @@ export class AssessmentsService {
           items.push({ score: numberOf(m.score), max: a.maxScore, weight: a.weight, absent: m.absent, excused: m.excused });
         }
         const pct = subjectPercent(items);
-        return { id: s.id, name: `${s.firstName} ${s.lastName}`, code: s.code, marks, percent: pct === null ? null : round1(pct), band: pct === null ? null : bandOf(pct, bands) };
+        return { id: s.id, name: `${s.firstName} ${s.lastName}`, code: s.code, marks, percent: pct === null ? null : shownPercent(pct, bands), band: pct === null ? null : bandOf(pct, bands) };
       }),
     };
   }

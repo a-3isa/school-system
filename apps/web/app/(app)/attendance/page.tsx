@@ -11,6 +11,11 @@ function TakeAttendance() {
   const { t } = useI18n();
   const [date, setDate] = useState(useSearchParams().get('date') ?? todayCairo());
   const lessons = useApi<Lesson[]>(`/attendance/my-lessons?date=${date}`);
+  // A weekend, holiday or break says so, rather than looking like a day with no timetable.
+  const day = useApi<{ open: boolean; reason?: 'WEEKEND' | 'HOLIDAY' | 'BREAK' | 'OUTSIDE_YEAR'; name?: string }>(`/school/day?date=${date}`);
+  const closed = day.data && !day.data.open
+    ? day.data.reason === 'HOLIDAY' ? t.eg.closed.HOLIDAY(day.data.name ?? '') : t.eg.closed[(day.data.reason ?? 'WEEKEND') as 'WEEKEND' | 'BREAK' | 'OUTSIDE_YEAR']
+    : null;
   // A school has many classes and each has several lessons a day: narrow the list to one class, or to what still needs marking.
   const [classId, setClassId] = useState('');
   const [onlyOpen, setOnlyOpen] = useState(false);
@@ -36,7 +41,7 @@ function TakeAttendance() {
         {shown.length ? (
           shown.map((l) => <LessonRow key={`${l.classId}:${l.periodId}`} l={l} date={date} />)
         ) : (
-          <Empty>{lessons.loading ? t.common.loading : all.length ? t.take.noneOpen : t.take.none}</Empty>
+          <Empty>{lessons.loading ? t.common.loading : all.length ? t.take.noneOpen : closed ?? t.take.none}</Empty>
         )}
       </div>
     </>

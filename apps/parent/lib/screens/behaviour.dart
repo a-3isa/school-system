@@ -158,7 +158,7 @@ class _NoteCard extends StatelessWidget {
           if (note['read'] != true) Text('• ${s.behaviourNew}', style: TextStyle(color: c.primary, fontSize: 13, fontWeight: FontWeight.w600)),
         ]),
         const SizedBox(height: 8),
-        Text(note['text'] as String, style: const TextStyle(fontSize: 15, height: 1.45)),
+        Text(s.written(note['text'] as String), style: const TextStyle(fontSize: 15, height: 1.45)),
         if (action != null && action.isNotEmpty) ...[
           const SizedBox(height: 6),
           Text('${s.behaviourAction}: $action', style: TextStyle(color: c.ink2, fontSize: 14, height: 1.4)),

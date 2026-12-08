@@ -1,4 +1,4 @@
-import { bandOf, bandsFor, checkBands, DEFAULT_BANDS, familyOf, gpaOf, mean, overall, subjectPercent } from './grades';
+import { bandOf, bandsFor, checkBands, DEFAULT_BANDS, familyOf, gpaOf, mean, overall, shownPercent, subjectPercent } from './grades';
 
 const item = (score: number | null, max: number, weight = 1, over: Partial<{ absent: boolean; excused: boolean }> = {}) => ({ score, max, weight, absent: false, excused: false, ...over });
 
@@ -89,5 +89,18 @@ describe('checkBands', () => {
     expect(checkBands([...ok, { min: 50, label: 'Dup', labelAr: 'م' }])).toEqual({ ok: false, message: 'Each grade must start at a different percentage.' });
     expect(checkBands([{ min: 0, label: ' ', labelAr: 'ب' }, { min: 50, label: 'B', labelAr: 'ب' }])).toEqual({ ok: false, message: 'Each grade needs a name in English and in Arabic.' });
     expect(checkBands([{ min: 0, label: 'A', labelAr: 'أ' }])).toEqual({ ok: false, message: 'A scale needs between 2 and 20 grades.' });
+  });
+});
+
+describe('shownPercent', () => {
+  const national = DEFAULT_BANDS.NATIONAL; // Excellent from 85, Very good from 75, …
+
+  it('rounds to one decimal, unless that would cross into the next band', () => {
+    expect(shownPercent(84.99, national)).toBe(84.9); // 85 would read "85 · Very good"
+    expect(bandOf(84.99, national)).toBe(bandOf(84.9, national));
+    expect(shownPercent(84.94, national)).toBe(84.9);
+    expect(shownPercent(66.666, national)).toBe(66.7);
+    expect(shownPercent(85, national)).toBe(85);
+    expect(shownPercent(74.96, national)).toBe(74.9);
   });
 });

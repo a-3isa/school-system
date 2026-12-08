@@ -116,7 +116,7 @@ export class TripsService {
     if (!(await this.calendar.isOpen(school, t.date))) throw new BadRequestException('The school is closed that day.');
     if (!TIME_RE.test(t.departTime) || !TIME_RE.test(t.returnTime)) throw new BadRequestException('Times must look like 08:30.');
     if (toMinutes(t.departTime) >= toMinutes(t.returnTime)) throw new BadRequestException('The trip must leave before it returns.');
-    if ((t.fromPeriod == null) !== (t.toPeriod == null)) throw new BadRequestException('Give both fromPeriod and toPeriod, or neither for the whole day.');
+    if ((t.fromPeriod == null) !== (t.toPeriod == null)) throw new BadRequestException('Give both fromPeriod and toPeriod, or neither to use the trip’s times.');
     if (t.fromPeriod != null && t.toPeriod! < t.fromPeriod) throw new BadRequestException('toPeriod must not be before fromPeriod.');
     if (deadlineChanged) {
       if (t.consentBy.getTime() <= now.getTime()) throw new BadRequestException('The answer deadline must be in the future.');
@@ -271,15 +271,28 @@ export class TripsService {
     return { ok: true };
   }
 
-  /** Marks every student with permission "On a trip" for the trip's periods (the whole day when none are given). */
-  async applyAttendance(trip: { id: string; schoolId: string; title: string; date: Date; fromPeriod: number | null; toPeriod: number | null }, actor: AuthUser) {
-    const [periods, consents] = await Promise.all([
+  /**
+   * Marks every student with permission "On a trip" for the trip's periods. With none given, the
+   * periods are those its times overlap: a trip that leaves after school takes no lesson. A lesson
+   * where a teacher already saw the child (Present or Late) keeps that mark.
+   */
+  async applyAttendance(trip: { id: string; schoolId: string; title: string; date: Date; departTime: string; returnTime: string; fromPeriod: number | null; toPeriod: number | null }, actor: AuthUser) {
+    const [all, consents] = await Promise.all([
       this.prisma.period.findMany({ where: { schoolId: trip.schoolId, ...(trip.fromPeriod != null ? { number: { gte: trip.fromPeriod, lte: trip.toPeriod! } } : {}) } }),
       this.prisma.tripConsent.findMany({ where: { tripId: trip.id, decision: ConsentDecision.GIVEN, student: { active: true, classId: { not: null } } }, select: { student: { select: { id: true, classId: true } } } }),
     ]);
+    const leaves = toMinutes(trip.departTime);
+    const returns = toMinutes(trip.returnTime);
+    const periods = trip.fromPeriod != null ? all : all.filter((p) => toMinutes(p.startTime) < returns && toMinutes(p.endTime) > leaves);
+    const seen = await this.prisma.attendanceRecord.findMany({
+      where: { date: trip.date, studentId: { in: consents.map((c) => c.student.id) }, periodId: { in: periods.map((p) => p.id) }, status: { in: [AttendanceStatus.PRESENT, AttendanceStatus.LATE] } },
+      select: { studentId: true, periodId: true },
+    });
+    const inClass = new Set(seen.map((r) => `${r.studentId}|${r.periodId}`));
     const ops: Prisma.PrismaPromise<unknown>[] = [];
     for (const c of consents) {
       for (const p of periods) {
+        if (inClass.has(`${c.student.id}|${p.id}`)) continue;
         ops.push(
           this.prisma.attendanceRecord.upsert({
             where: { studentId_date_periodId: { studentId: c.student.id, date: trip.date, periodId: p.id } },

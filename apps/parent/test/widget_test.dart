@@ -290,6 +290,13 @@ void main() {
     expect(nowCairo(DateTime.utc(2026, 10, 1, 7, 11)), '10:11');
   });
 
+  test('school-written text keeps its own direction in Arabic, line by line', () {
+    // In a right-to-left screen, English text's closing "?" would jump to its start without an isolate.
+    expect(S.ar.written('How happy are you?'), '\u2068How happy are you?\u2069');
+    expect(S.ar.written('Closes at 12:30.\nCollect your children.'), '\u2068Closes at 12:30.\u2069\n\u2068Collect your children.\u2069');
+    expect(S.en.written('How happy are you?'), 'How happy are you?'); // left to right already
+  });
+
   group('tabs by module', () {
     Map<String, Object?> meWith(List<String> modules, [Map<String, Object?> features = const {}]) => {'modules': modules, 'features': features};
 
@@ -782,7 +789,7 @@ void main() {
         };
     Map<String, Object?> snapshot() => {
           'student': {'id': 's1', 'name': 'Layla Hussein', 'nameAr': 'ليلى حسين', 'code': '2026-0001', 'gender': 'FEMALE'},
-          'class': {'name': '4/1', 'gradeName': 'Primary 4', 'system': null},
+          'class': {'name': '4/1', 'gradeName': 'Primary 4', 'gradeNameAr': 'الصف الرابع الابتدائي', 'system': null},
           'year': {'name': '2026/2027'},
           'term': 1,
           'subjects': [
@@ -903,6 +910,8 @@ void main() {
       expect(find.text('شهادة الفصل الدراسي'), findsOneWidget);
       expect(find.text('مدرسة وادي النيل للغات'), findsOneWidget);
       expect(find.text('ليلى حسين'), findsOneWidget);
+      expect(find.text('الصف الرابع الابتدائي'), findsOneWidget); // the year group in Arabic, not «Primary 4»
+      expect(find.text('Primary 4'), findsNothing);
       expect(find.text('جيد جدًا'), findsWidgets);
       expect(find.text('الرياضيات'), findsOneWidget); // the subject's Arabic name on the card
       expect(find.text('مس Hana Nabil'), findsOneWidget); // under it
@@ -1151,7 +1160,7 @@ void main() {
         },
       }, log: log);
       expect(find.text('! مطلوب الرد'), findsOneWidget);
-      await tester.tap(find.text('Pyramids'));
+      await tester.tap(find.text(S.ar.written('Pyramids'))); // the school's English title, isolated in the Arabic app
       await tester.pumpAndSettle();
       expect(find.text('أوافق، بصفتي وليّ أمر Salma، على مشاركتها في هذه الرحلة.'), findsOneWidget);
       expect(find.text('اكتبوا الاسم الكامل للتوقيع'), findsOneWidget);
@@ -1359,6 +1368,37 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
+    test('a refused request with a token ends the session once; a refused sign-in does not', () async {
+      SharedPreferences.setMockInitialValues({'token': 't'});
+      final api = Api(await SharedPreferences.getInstance(), MockClient((req) async => http.Response('{"message":"Sign in first."}', 401)));
+      var ended = 0;
+      api.onSessionEnded = () => ended++;
+      await expectLater(api.get('/parent/children'), throwsA(isA<ApiException>()));
+      expect(ended, 1);
+      expect(api.signedIn, isFalse);
+      await expectLater(api.login('dina@example.com', 'wrong'), throwsA(isA<ApiException>())); // no token any more
+      expect(ended, 1);
+    });
+
+    testWidgets('returns to sign-in when the session was ended on another device', (tester) async {
+      clock = () => DateTime.utc(2026, 10, 1, 7);
+      addTearDown(() => clock = DateTime.now);
+      final inner = school();
+      var ended = false;
+      var refused = 0;
+      final client = MockClient((req) async => ended
+          ? (++refused, http.Response('{"message":"Sign in first."}', 401)).$2
+          : http.Response.fromStream(await inner.send(http.Request(req.method, req.url)..headers.addAll(req.headers)..bodyBytes = req.bodyBytes)));
+      await start(tester, {'lang': 'en', 'token': 't'}, client);
+      expect(find.text('Sign in'), findsNothing);
+      ended = true; // "Sign out of all devices" on the other phone
+      await tester.pump(const Duration(seconds: 31)); // Today refreshes every 30 seconds
+      await tester.pumpAndSettle();
+      expect(refused, greaterThan(0)); // the app did ask, and was refused
+      expect(find.text('Sign in'), findsWidgets); // not the old screen under a banner
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('a push that arrives while the app is open refreshes what it shows', (tester) async {
       clock = () => DateTime.utc(2026, 10, 1, 7);
       addTearDown(() => clock = DateTime.now);
@@ -1482,7 +1522,7 @@ void main() {
     // Sentences the server sends in English, and how a parent should read them in Arabic.
     const table = {
       'Wrong email or password.': 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
-      'That code is wrong or has expired. Ask for a new one.': 'الرمز غير صحيح أو انتهت صلاحيته. يُرجى طلب رمز جديد.',
+      'That code is wrong, has expired or was tried too many times. Ask for a new one.': 'الرمز غير صحيح أو انتهت صلاحيته أو تجاوز عدد المحاولات. يُرجى طلب رمز جديد.',
       'Choose a password of at least 8 characters.': 'اختاروا كلمة مرور من 8 أحرف على الأقل.',
       'This mobile number is already used by another account.': 'رقم الهاتف هذا مستخدم في حساب آخر.',
       'Too many wrong passwords. Try again in 1 minute.': 'تجاوزتم عدد المحاولات المسموح به. يُرجى المحاولة بعد دقيقة واحدة.',

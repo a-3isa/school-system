@@ -109,8 +109,8 @@ class _DayTabState extends State<DayTab> {
           const SizedBox(height: 14),
           for (final e in data.emergencies) ...[
             Notice(
-              title: '${s.urgent}: ${e['title']}',
-              text: e['body'] as String?,
+              title: '${s.urgent}: ${s.written(e['title'] as String)}',
+              text: e['body'] == null ? null : s.written(e['body'] as String),
               fg: c.aFg,
               bg: c.aBg,
               actions: [FilledButton(onPressed: () => data.acknowledge(e['id'] as String), child: Text(s.haveRead))],

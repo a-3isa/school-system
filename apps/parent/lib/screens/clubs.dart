@@ -168,7 +168,7 @@ class _ClubCard extends StatelessWidget {
           Text([if (supervisor != null) s.staffName(supervisor), if (room != null) room].join(' · '), style: TextStyle(fontSize: 13, color: c.ink3)),
         if (description != null && description.isNotEmpty) ...[
           const SizedBox(height: 6),
-          Text(description, style: const TextStyle(fontSize: 14, height: 1.45)),
+          Text(s.written(description), style: const TextStyle(fontSize: 14, height: 1.45)),
         ],
         const SizedBox(height: 8),
         Wrap(spacing: 12, runSpacing: 4, children: [

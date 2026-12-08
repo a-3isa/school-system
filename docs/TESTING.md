@@ -7,7 +7,7 @@ These steps take you from nothing to every part running: the API, the staff dash
 | Tool | Version | Check with |
 |---|---|---|
 | Git | any | `git --version` |
-| Node.js | 22 | `node --version` |
+| Node.js | 22 or newer (CI uses 22) | `node --version` |
 | PostgreSQL | 16 | `psql --version` |
 | Flutter (parent app only) | Dart 3.6 or newer | `flutter --version` |
 | Chrome | any | for the dashboard and the parent app on the web |

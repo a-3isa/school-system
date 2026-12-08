@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { apiModuleNames } from './serverMessages';
-import { ar, en } from './strings';
+import { apiAuditActions, apiModuleNames } from './serverMessages';
+import { ar, arN, en } from './strings';
 
 type Tree = { [key: string]: unknown };
 // Some keys have dots in them (audit.actions['guardian.add']), so paths use another separator.
@@ -52,5 +52,36 @@ describe('the dashboard’s words', () => {
   it('has lists of the same length (weekdays, months)', () => {
     const different = places.filter((p) => Array.isArray(p.node) && (at(ar, p.path) as unknown[])?.length !== (p.node as unknown[]).length).map((p) => p.path);
     expect(different).toEqual([]);
+  });
+
+  it('names every action the API writes to the Activity log, in both languages', () => {
+    const actions = apiAuditActions();
+    expect(actions.length).toBeGreaterThan(60);
+    const labels = en.audit.actions as Record<string, string>;
+    const labelsAr = ar.audit.actions as Record<string, string>;
+    expect(actions.filter((a) => !labels[a])).toEqual([]);
+    expect(actions.filter((a) => !/[؀-ۿ]/.test(labelsAr[a] ?? ''))).toEqual([]);
+    // A class kept away for an exam isn't a trip.
+    expect(labels['attendance.away']).toBe('Marked a class away');
+  });
+
+  it('addresses staff in the polite plural («اتصلوا», «اشتراككم»), never the singular', () => {
+    const singular = /اتصل ب|اشتراكك(?!م)|باقتك(?!م)|مدرستك(?!م)|حسابك(?!م)/;
+    const found = walk(ar)
+      .filter((p) => typeof p.node === 'string' && singular.test(p.node as string))
+      .map((p) => `${p.path}: ${p.node}`);
+    expect(found).toEqual([]);
+  });
+
+  it('counts in Arabic: none, one, two, a few and many', () => {
+    const students = (n: number) => arN(n, 'طالب واحد', 'طالبان', 'طلاب', 'طالبًا', 'طالب');
+    expect(students(0)).toBe('0 طالب');
+    expect(students(1)).toBe('طالب واحد');
+    expect(students(2)).toBe('طالبان');
+    expect(students(3)).toBe('3 طلاب');
+    expect(students(10)).toBe('10 طلاب');
+    expect(students(11)).toBe('11 طالبًا');
+    expect(students(24)).toBe('24 طالبًا');
+    expect(students(103)).toBe('103 طلاب');
   });
 });

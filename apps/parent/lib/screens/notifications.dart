@@ -122,10 +122,10 @@ class _Row extends StatelessWidget {
     final text = group.length > 1
         ? s.marksGroup(name, group.length, subject: sharedSubject('subject'), subjectAr: sharedSubject('subjectAr'))
         : child == null && !S.schoolNotificationTypes.contains(type)
-            ? n['title'] as String
+            ? s.written(n['title'] as String)
             : s.notification(type, name, info, n['title'] as String, child?['gender'] as String?);
     final who = child == null
-        ? n['body'] as String
+        ? s.written(n['body'] as String)
         : ltr([child['class']?['name'], '${child['firstName']} ${child['lastName']}'].whereType<String>().join(' · '));
 
     return Semantics(

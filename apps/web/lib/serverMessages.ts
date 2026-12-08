@@ -155,3 +155,16 @@ export function apiModuleNames(): Record<string, string> {
   return names;
 }
 
+
+/** Every action the API writes to the Activity log (`audit.log(actor, 'student.create', …)`), read from its source. */
+export function apiAuditActions(): string[] {
+  const actions = new Set<string>();
+  for (const file of sourceFiles(API_SRC)) {
+    const src = readFileSync(file, 'utf8');
+    for (const m of src.matchAll(/audit\.log\(/g)) {
+      const args = balanced(src, m.index! + m[0].length - 1);
+      for (const q of args.matchAll(/'([a-z]+(?:\.[a-z]+)+)'/gi)) actions.add(q[1]);
+    }
+  }
+  return [...actions].sort();
+}

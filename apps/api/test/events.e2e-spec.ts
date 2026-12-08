@@ -207,6 +207,21 @@ describe('Activities: events, photos and the calendar (e2e)', () => {
       expect((await p1.get('/api/parent/calendar').expect(200)).body.from).toMatch(/^\d{4}-\d{2}-01$/); // this month by default
     });
 
+    it('shows a club from the day the child joined, not before', async () => {
+      const where = { studentId: id.Ali, status: 'ENROLLED' as const };
+      const before = await prisma.activityEnrolment.findFirstOrThrow({ where });
+      await prisma.activityEnrolment.updateMany({ where, data: { joinedAt: new Date(`${SUNDAY_AFTER_BREAK}T08:00:00Z`) } }); // 10:00 in Cairo
+      try {
+        const around = (await calendar(p1, `from=${addDays(SUNDAY, -41)}&to=${SUNDAY}`)).items;
+        const dates = around.filter((i: any) => i.kind === 'CLUB').map((i: any) => i.date);
+        expect(dates[0]).toBe(SUNDAY_AFTER_BREAK); // the day itself counts: the club meets after school
+        expect(dates).not.toContain(THURSDAY_BEFORE_BREAK);
+        expect(dates.every((d: string) => d >= SUNDAY_AFTER_BREAK)).toBe(true);
+      } finally {
+        await prisma.activityEnrolment.updateMany({ where, data: { joinedAt: before.joinedAt } });
+      }
+    });
+
     it('goes on working with trips and events switched off, minus those kinds', async () => {
       await owner.patch(`/api/owner/schools/${schoolId}/modules/activities/features`, { features: { trips: false, events: false } }).expect(200);
       const kinds = (await calendar(p1)).items.map((i: any) => i.kind);
