@@ -127,7 +127,12 @@ describe('Parents sign up in the app (e2e)', () => {
     const guesses = Array.from({ length: 20 }, (_, i) => String((Number(code) + 1 + i) % 1_000_000).padStart(6, '0'));
     const results = await Promise.all(guesses.map((g) => http().post('/api/auth/password/reset').send({ email: 'admin@signup.eg', code: g, password: 'whatever-1' })));
     expect(results.every((r) => r.status === 401)).toBe(true);
-    await http().post('/api/auth/password/reset').send({ email: 'admin@signup.eg', code, password: 'whatever-1' }).expect(401);
+    // The right code after the tries ran out: the answer says that might be why, and is the same
+    // as for an unknown email, so it doesn't tell anyone whether an account exists.
+    const spent = await http().post('/api/auth/password/reset').send({ email: 'admin@signup.eg', code, password: 'whatever-1' }).expect(401);
+    expect(spent.body.message).toBe('That code is wrong, has expired or was tried too many times. Ask for a new one.');
+    const unknown = await http().post('/api/auth/password/reset').send({ email: 'nobody@signup.eg', code: '123456', password: 'whatever-1' }).expect(401);
+    expect(unknown.body.message).toBe(spent.body.message);
   });
 
   it('limits how many codes one email can ask for', async () => {

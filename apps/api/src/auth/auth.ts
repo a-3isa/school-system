@@ -94,7 +94,7 @@ const SECRET = () => {
 // Sign-up tickets are signed with their own key, so one can never be used to sign in.
 const TICKET_SECRET = () => `${SECRET()}:signup-ticket`;
 const hashCode = (target: string, code: string) => createHash('sha256').update(`${target}:${code}:${SECRET()}`).digest('hex');
-const wrongCode = () => new UnauthorizedException('That code is wrong or has expired. Ask for a new one.');
+const wrongCode = () => new UnauthorizedException('That code is wrong, has expired or was tried too many times. Ask for a new one.');
 
 
 /** The school's name for a letter, or a neutral one. */

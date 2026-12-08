@@ -214,7 +214,7 @@ const SERVER_AR: [RegExp, (...m: string[]) => string][] = [
       ['Smart bands and readers (automatic attendance) aren’t part of this school’s subscription.', 'الأساور الذكية وأجهزة القراءة (الحضور التلقائي) ليست ضمن اشتراك المدرسة.'],
       ['Automatic attendance comes with the subscription. Ask the platform owner.', 'الحضور التلقائي جزء من الاشتراك. يُرجى التواصل مع مالك المنصة.'],
       ['Automatic attendance isn’t included in this school’s plan.', 'الحضور التلقائي غير مشمول في باقة المدرسة.'],
-      ['That code is wrong or has expired. Ask for a new one.', 'الرمز غير صحيح أو انتهت صلاحيته. يُرجى طلب رمز جديد.'],
+      ['That code is wrong, has expired or was tried too many times. Ask for a new one.', 'الرمز غير صحيح أو انتهت صلاحيته أو تجاوز عدد المحاولات. يُرجى طلب رمز جديد.'],
       ['Wrong email or password.', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'],
       ['Too many codes. Try again in an hour.', 'تجاوزتم عدد الرموز المسموح به. يُرجى المحاولة بعد ساعة.'],
       ['This mobile number is already used by another account.', 'رقم الهاتف هذا مستخدم في حساب آخر.'],

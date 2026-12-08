@@ -533,7 +533,7 @@ class S {
   static const _knownErrors = <String, String>{
     // Signing in, signing up, passwords and the mobile number
     'Wrong email or password.': 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
-    'That code is wrong or has expired. Ask for a new one.': 'الرمز غير صحيح أو انتهت صلاحيته. يُرجى طلب رمز جديد.',
+    'That code is wrong, has expired or was tried too many times. Ask for a new one.': 'الرمز غير صحيح أو انتهت صلاحيته أو تجاوز عدد المحاولات. يُرجى طلب رمز جديد.',
     'Too many codes. Try again in an hour.': 'تجاوزتم عدد الرموز المسموح به. يُرجى المحاولة بعد ساعة.',
     'Sign-up took too long. Start again.': 'استغرق التسجيل وقتًا طويلًا. يُرجى البدء من جديد.',
     'This mobile number is already used by another account.': 'رقم الهاتف هذا مستخدم في حساب آخر.',

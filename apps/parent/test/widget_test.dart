@@ -1484,7 +1484,7 @@ void main() {
     // Sentences the server sends in English, and how a parent should read them in Arabic.
     const table = {
       'Wrong email or password.': 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
-      'That code is wrong or has expired. Ask for a new one.': 'الرمز غير صحيح أو انتهت صلاحيته. يُرجى طلب رمز جديد.',
+      'That code is wrong, has expired or was tried too many times. Ask for a new one.': 'الرمز غير صحيح أو انتهت صلاحيته أو تجاوز عدد المحاولات. يُرجى طلب رمز جديد.',
       'Choose a password of at least 8 characters.': 'اختاروا كلمة مرور من 8 أحرف على الأقل.',
       'This mobile number is already used by another account.': 'رقم الهاتف هذا مستخدم في حساب آخر.',
       'Too many wrong passwords. Try again in 1 minute.': 'تجاوزتم عدد المحاولات المسموح به. يُرجى المحاولة بعد دقيقة واحدة.',
