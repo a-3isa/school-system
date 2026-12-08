@@ -47,7 +47,7 @@ class _EventScreenState extends State<EventScreen> {
     }
     final photos = ((e?['photos'] as List?) ?? const []).cast<Map<String, dynamic>>();
     return FormPage(
-      title: e?['title'] as String? ?? s.eventPhotos,
+      title: e?['title'] != null ? s.written(e!['title'] as String) : s.eventPhotos,
       sub: when,
       onBack: () => Navigator.of(context).pop(),
       children: [
@@ -55,7 +55,7 @@ class _EventScreenState extends State<EventScreen> {
         if (e == null && _error == null) const Center(child: CircularProgressIndicator()),
         if (e != null) ...[
           if ((e['place'] as String?)?.isNotEmpty == true) Row(children: [Icon(Icons.place_outlined, size: 18, color: c.ink2), const SizedBox(width: 6), Expanded(child: Text(e['place'] as String, style: const TextStyle(fontSize: 15)))]),
-          if ((e['description'] as String?)?.isNotEmpty == true) ...[const SizedBox(height: 12), Text(e['description'] as String, style: const TextStyle(fontSize: 15, height: 1.5))],
+          if ((e['description'] as String?)?.isNotEmpty == true) ...[const SizedBox(height: 12), Text(s.written(e['description'] as String), style: const TextStyle(fontSize: 15, height: 1.5))],
           if (photos.isNotEmpty) ...[
             const SizedBox(height: 18),
             Text(s.eventPhotos, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.ink2)),

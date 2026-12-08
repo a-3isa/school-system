@@ -290,6 +290,13 @@ void main() {
     expect(nowCairo(DateTime.utc(2026, 10, 1, 7, 11)), '10:11');
   });
 
+  test('school-written text keeps its own direction in Arabic, line by line', () {
+    // In a right-to-left screen, English text's closing "?" would jump to its start without an isolate.
+    expect(S.ar.written('How happy are you?'), '\u2068How happy are you?\u2069');
+    expect(S.ar.written('Closes at 12:30.\nCollect your children.'), '\u2068Closes at 12:30.\u2069\n\u2068Collect your children.\u2069');
+    expect(S.en.written('How happy are you?'), 'How happy are you?'); // left to right already
+  });
+
   group('tabs by module', () {
     Map<String, Object?> meWith(List<String> modules, [Map<String, Object?> features = const {}]) => {'modules': modules, 'features': features};
 
@@ -1153,7 +1160,7 @@ void main() {
         },
       }, log: log);
       expect(find.text('! مطلوب الرد'), findsOneWidget);
-      await tester.tap(find.text('Pyramids'));
+      await tester.tap(find.text(S.ar.written('Pyramids'))); // the school's English title, isolated in the Arabic app
       await tester.pumpAndSettle();
       expect(find.text('أوافق، بصفتي وليّ أمر Salma، على مشاركتها في هذه الرحلة.'), findsOneWidget);
       expect(find.text('اكتبوا الاسم الكامل للتوقيع'), findsOneWidget);

@@ -118,7 +118,7 @@ class _TripRow extends StatelessWidget {
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(trip['title'] as String, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                Text(s.written(trip['title'] as String), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
                 Text('${s.dayLine((trip['date'] as String).substring(0, 10))} · ${trip['destination']}', style: TextStyle(fontSize: 14, color: c.ink2)),
                 if (label.isNotEmpty) ...[
@@ -209,7 +209,7 @@ class _TripScreenState extends State<TripScreen> {
         );
 
     return FormPage(
-      title: _trip['title'] as String,
+      title: s.written(_trip['title'] as String),
       sub: _trip['destination'] as String,
       onBack: () => Navigator.of(context).pop(),
       children: [
@@ -218,7 +218,7 @@ class _TripScreenState extends State<TripScreen> {
             fact(s.tripWhen, s.dayLine((_trip['date'] as String).substring(0, 10))),
             fact('', s.tripTimes(_trip['departTime'] as String, _trip['returnTime'] as String)),
             if (fee != null) fact(s.tripFeeLabel, s.tripFeeEgp(fee) + (_trip['paid'] == true ? ' · ✓ ${s.paidTag}' : '')),
-            if (description != null && description.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(description, style: const TextStyle(fontSize: 14, height: 1.45))),
+            if (description != null && description.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(s.written(description), style: const TextStyle(fontSize: 14, height: 1.45))),
           ]),
         ),
         const SizedBox(height: 14),

@@ -289,7 +289,7 @@ class _AssessmentRow extends StatelessWidget {
       decoration: BoxDecoration(border: Border(top: BorderSide(color: c.line))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Text(a['title'] as String, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500))),
+          Expanded(child: Text(s.written(a['title'] as String), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500))),
           if (absent)
             Text(excused ? '– ${s.status('EXCUSED')}' : '✕ ${s.status('ABSENT')}', style: TextStyle(fontSize: 14, color: excused ? c.eFg : c.aFg, fontWeight: FontWeight.w600))
           else if (a['score'] != null)

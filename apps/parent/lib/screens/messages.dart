@@ -243,10 +243,10 @@ class _AnnouncementCard extends StatelessWidget {
             Row(children: [
               if (unread) ...[Container(width: 8, height: 8, decoration: BoxDecoration(color: c.primary, shape: BoxShape.circle)), const SizedBox(width: 8)],
               if (urgent) ...[StatusPill(label: s.urgent, fg: c.aFg, bg: c.aBg, glyph: '!'), const SizedBox(width: 8)],
-              Expanded(child: Text(a['title'] as String, style: TextStyle(fontSize: 16, fontWeight: unread ? FontWeight.w700 : FontWeight.w600))),
+              Expanded(child: Text(s.written(a['title'] as String), style: TextStyle(fontSize: 16, fontWeight: unread ? FontWeight.w700 : FontWeight.w600))),
             ]),
             const SizedBox(height: 6),
-            Text(a['body'] as String, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, height: 1.45, color: c.ink2)),
+            Text(s.written(a['body'] as String), maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, height: 1.45, color: c.ink2)),
             const SizedBox(height: 8),
             Text(s.dayLine(dateCairo(a['sentAt'] as String)), style: TextStyle(fontSize: 12, color: c.ink3)),
           ]),
@@ -286,11 +286,11 @@ class _AnnouncementScreenState extends State<AnnouncementScreen> {
     final c = context.c;
     final a = widget.a;
     return FormPage(
-      title: a['title'] as String,
+      title: s.written(a['title'] as String),
       sub: s.dayLine(dateCairo(a['sentAt'] as String)),
       onBack: () => Navigator.of(context).pop(),
       children: [
-        Text(a['body'] as String, style: const TextStyle(fontSize: 16, height: 1.55)),
+        Text(s.written(a['body'] as String), style: const TextStyle(fontSize: 16, height: 1.55)),
         if (_file != null)
           FutureBuilder<Uint8List?>(
             future: _file,
@@ -360,13 +360,13 @@ class _PollCardState extends State<_PollCard> {
           if (!open) Text(s.pollClosed, style: TextStyle(fontSize: 12, color: c.ink3)),
         ]),
         const SizedBox(height: 8),
-        Text(p['question'] as String, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, height: 1.4)),
+        Text(s.written(p['question'] as String), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, height: 1.4)),
         if (answering) Padding(padding: const EdgeInsets.only(top: 4), child: Text(multiple ? s.pickMany : s.pickOne, style: TextStyle(fontSize: 12, color: c.ink3))),
         const SizedBox(height: 10),
         for (final o in options)
           if (answering)
             _Choice(
-              label: o['label'] as String,
+              label: s.written(o['label'] as String),
               selected: _chosen.contains(o['id']),
               multiple: multiple,
               onTap: () => setState(() {
@@ -381,7 +381,7 @@ class _PollCardState extends State<_PollCard> {
               }),
             )
           else
-            _ResultRow(label: o['label'] as String, mine: mine.contains(o['id']), votes: showsResults ? o['votes'] as int : null, voters: voters),
+            _ResultRow(label: s.written(o['label'] as String), mine: mine.contains(o['id']), votes: showsResults ? o['votes'] as int : null, voters: voters),
         if (answering) ...[
           if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: ErrorBox(_error!)),
           const SizedBox(height: 10),
@@ -474,7 +474,7 @@ class _ThreadTile extends StatelessWidget {
               Text(s.aboutChild(child['firstName'] as String), style: TextStyle(fontSize: 12, color: c.ink3)),
               if (last != null) ...[
                 const SizedBox(height: 4),
-                Text(last['body'] as String, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, color: c.ink2)),
+                Text(s.written(last['body'] as String), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, color: c.ink2)),
               ],
             ]),
           ),
@@ -807,7 +807,7 @@ class _Bubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = S.of(context);
     final c = context.c;
-    final body = m['body'] as String? ?? '';
+    final body = s.written(m['body'] as String? ?? '');
     return Align(
       alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
       child: Container(

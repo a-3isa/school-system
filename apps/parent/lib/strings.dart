@@ -17,6 +17,11 @@ class S {
   bool get isAr => lang == 'ar';
   String _(String e, String a) => isAr ? a : e;
 
+  /// Text the school or a parent wrote (an announcement, a poll, a note), which may be in either
+  /// language. In Arabic each line is a first-strong isolate, so English keeps its own direction and
+  /// its closing "?" or "." stays at its end. A new line ends an isolate, so each line gets its own.
+  String written(String text) => isAr ? text.split('\n').map((l) => '\u2068$l\u2069').join('\n') : text;
+
   // common
   String get appName => _('Parent app', 'تطبيق أولياء الأمور');
   /// "Good morning, Dina": by the hour in Cairo, with the parent's first name.

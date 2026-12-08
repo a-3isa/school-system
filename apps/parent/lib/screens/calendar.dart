@@ -158,7 +158,7 @@ class _Item extends StatelessWidget {
       _ => ('○', c.ink3),
     };
     final muted = kind == 'HOLIDAY' || kind == 'BREAK';
-    final title = s.isAr && (item['titleAr'] as String?)?.isNotEmpty == true ? item['titleAr'] as String : item['title'] as String;
+    final title = s.isAr && (item['titleAr'] as String?)?.isNotEmpty == true ? item['titleAr'] as String : s.written(item['title'] as String);
     final start = item['start'] as String?;
     final end = item['end'] as String?;
     final until = item['until'] as String?;
