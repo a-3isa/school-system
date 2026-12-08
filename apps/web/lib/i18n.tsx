@@ -170,6 +170,7 @@ const SERVER_AR: [RegExp, (...m: string[]) => string][] = [
       ['The trip must leave before it returns.', 'يجب أن تنطلق الرحلة قبل عودتها.'],
       ['Times must look like 08:30.', 'يجب كتابة الوقت بصيغة مثل 08:30.'],
       ['Give both fromPeriod and toPeriod, or neither for the whole day.', 'حدّدوا الحصة الأولى والأخيرة معًا، أو اتركوهما فارغتين معًا لليوم الدراسي كله.'],
+      ['Give both fromPeriod and toPeriod, or neither to use the trip’s times.', 'حدّدوا الحصة الأولى والأخيرة معًا، أو اتركوهما فارغتين معًا لتُحسب الحصص من موعدي الانطلاق والعودة.'],
       ['toPeriod must not be before fromPeriod.', 'يجب ألا تسبق الحصة الأخيرة الحصة الأولى.'],
       ['The answer deadline must be in the future.', 'يجب أن يكون آخر موعد للرد في المستقبل.'],
       ['The answer deadline must be before the trip leaves.', 'يجب أن يسبق آخر موعد للرد انطلاق الرحلة.'],

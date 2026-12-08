@@ -83,7 +83,7 @@ describe('Activities: trips and permission slips (e2e)', () => {
       const msg = async (extra: object) => (await admin.post('/api/trips', trip(extra)).expect(400)).body.message;
       expect(await msg({ date: W.fri })).toBe('The school is closed that day.'); // a Friday
       expect(await msg({ departTime: '15:00' })).toBe('The trip must leave before it returns.');
-      expect(await msg({ fromPeriod: 2, toPeriod: undefined })).toBe('Give both fromPeriod and toPeriod, or neither for the whole day.');
+      expect(await msg({ fromPeriod: 2, toPeriod: undefined })).toBe('Give both fromPeriod and toPeriod, or neither to use the trip’s times.');
       expect(await msg({ fromPeriod: 3, toPeriod: 1 })).toBe('toPeriod must not be before fromPeriod.');
       expect(await msg({ consentBy: '2020-01-01T00:00:00.000Z' })).toBe('The answer deadline must be in the future.');
       expect(await msg({ consentBy: `${W.tue}T09:00:00.000Z` })).toBe('The answer deadline must be before the trip leaves.'); // 11:00 Cairo, after 08:00 departure
@@ -282,6 +282,47 @@ describe('Activities: trips and permission slips (e2e)', () => {
         counts.mockRestore();
         groups.mockRestore();
       }
+    });
+  });
+
+  describe('which lessons a trip takes', () => {
+    // Periods: 1 08:00–08:45, 2 08:45–09:30, 3 09:50–10:35, 4 10:35–11:20. Salma (4-B) goes, with her mother's permission.
+    const going = async (date: string, extra: object) => {
+      const t = (await admin.post('/api/trips', trip({ title: 'Book fair', date, classIds: [id.classB], ...extra })).expect(201)).body.id;
+      await admin.post(`/api/trips/${t}/open`).expect(201);
+      await answer(p2, id.Salma, t, sign('GIVEN', 'Dina Hassan')).expect(201);
+      return t;
+    };
+    const salmaOn = async (date: string) =>
+      (await prisma.attendanceRecord.findMany({ where: { studentId: id.Salma, date: new Date(`${date}T00:00:00Z`) }, include: { period: true } }))
+        .map((r) => [r.period.number, r.status, r.markedById])
+        .sort((a, b) => (a[0] as number) - (b[0] as number));
+
+    it('takes the lessons its times overlap when no periods are given', async () => {
+      const t = await going(W.wed, { departTime: '09:00', returnTime: '14:00', fromPeriod: undefined, toPeriod: undefined });
+      expect((await admin.post(`/api/trips/${t}/close`).expect(201)).body.marked).toBe(3);
+      expect((await salmaOn(W.wed)).map((r) => [r[0], r[1]])).toEqual([[2, 'ON_TRIP'], [3, 'ON_TRIP'], [4, 'ON_TRIP']]); // period 2 ends at 09:30, after it leaves
+      await admin.post(`/api/trips/${t}/cancel`).expect(201);
+    });
+
+    it('takes no lesson when it leaves after school', async () => {
+      const t = await going(W.thu, { departTime: '13:00', returnTime: '15:00', fromPeriod: undefined, toPeriod: undefined });
+      expect((await admin.post(`/api/trips/${t}/close`).expect(201)).body.marked).toBe(0);
+      expect(await salmaOn(W.thu)).toEqual([]);
+      await admin.post(`/api/trips/${t}/cancel`).expect(201);
+    });
+
+    it('keeps a Present or Late mark a teacher saved before it closed, also after cancelling', async () => {
+      const t = await going(W.mon, {});
+      const day = new Date(`${W.mon}T00:00:00Z`);
+      for (const [period, status] of [[id.period1, 'PRESENT'], [id.period2, 'LATE']] as const) {
+        await prisma.attendanceRecord.create({ data: { schoolId, studentId: id.Salma, classId: id.classB, periodId: period, date: day, status, source: 'MANUAL', markedById: id.homeroom } });
+      }
+      expect((await admin.post(`/api/trips/${t}/close`).expect(201)).body.marked).toBe(1);
+      const adminId = (await prisma.user.findFirstOrThrow({ where: { email: 'admin@trip.eg' } })).id;
+      expect(await salmaOn(W.mon)).toEqual([[1, 'PRESENT', id.homeroom], [2, 'LATE', id.homeroom], [3, 'ON_TRIP', adminId]]);
+      await admin.post(`/api/trips/${t}/cancel`).expect(201);
+      expect(await salmaOn(W.mon)).toEqual([[1, 'PRESENT', id.homeroom], [2, 'LATE', id.homeroom]]);
     });
   });
 

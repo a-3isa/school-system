@@ -257,7 +257,7 @@ export const en = {
     // ---- trips
     newTrip: 'New trip', editTrip: 'Edit trip', allTrips: 'All trips', tripCreated: 'Trip saved as a draft', tripSaved: 'Trip saved',
     noTrips: 'No trips yet', noTripsSub: 'Plan one, open it for permission, and parents answer in the app.',
-    title: 'Trip', destination: 'Destination', departs: 'Leaves', returns: 'Returns', periods: 'Lessons it takes', wholeDay: 'The whole day', fromPeriod: 'From lesson', toPeriod: 'To lesson',
+    title: 'Trip', destination: 'Destination', departs: 'Leaves', returns: 'Returns', periods: 'Lessons it takes', wholeDay: 'From its times', fromPeriod: 'From lesson', toPeriod: 'To lesson',
     tripFee: 'Fee (EGP)', noFee: 'Free', leader: 'Trip leader', noLeader: 'No leader yet', classes: 'Classes going', answerBy: 'Parents answer by', answerByHelp: 'Before the trip leaves.',
     status: { DRAFT: 'Draft', OPEN: 'Open for answers', CLOSED: 'Closed', CANCELLED: 'Cancelled' } as Record<string, string>,
     consentsLine: (g: number, d: number, w: number) => `${g} agreed · ${d} declined · ${w} waiting`,
@@ -799,7 +799,7 @@ export const ar: Dict = {
     // ---- trips
     newTrip: 'رحلة جديدة', editTrip: 'تعديل الرحلة', allTrips: 'كل الرحلات', tripCreated: 'تم حفظ الرحلة مسودةً', tripSaved: 'تم حفظ الرحلة',
     noTrips: 'لا توجد رحلات بعد', noTripsSub: 'خططوا لرحلة وافتحوها للموافقة، ليرد أولياء الأمور من التطبيق.',
-    title: 'الرحلة', destination: 'الوجهة', departs: 'الانطلاق', returns: 'العودة', periods: 'الحصص التي تشغلها', wholeDay: 'اليوم الدراسي كله', fromPeriod: 'من الحصة', toPeriod: 'إلى الحصة',
+    title: 'الرحلة', destination: 'الوجهة', departs: 'الانطلاق', returns: 'العودة', periods: 'الحصص التي تشغلها', wholeDay: 'حسب موعدي الانطلاق والعودة', fromPeriod: 'من الحصة', toPeriod: 'إلى الحصة',
     tripFee: 'الرسوم (جنيه)', noFee: 'مجانية', leader: 'مشرف الرحلة', noLeader: 'لا مشرف بعد', classes: 'الفصول المشاركة', answerBy: 'آخر موعد لرد أولياء الأمور', answerByHelp: 'قبل انطلاق الرحلة.',
     status: { DRAFT: 'مسودة', OPEN: 'مفتوحة للردود', CLOSED: 'مغلقة', CANCELLED: 'ملغاة' },
     consentsLine: (g, d, w) => `الموافقون ${g} · غير الموافقين ${d} · بانتظار الرد ${w}`,
