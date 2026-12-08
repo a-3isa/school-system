@@ -286,13 +286,14 @@ export class EventsService {
     if (children.length) {
       const clubs = await this.prisma.activity.findMany({
         where: { schoolId, archivedAt: null, enrolments: { some: { studentId: { in: children.map((c) => c.id) }, status: EnrolmentStatus.ENROLLED } } },
-        select: { id: true, name: true, nameAr: true, days: true, startTime: true, endTime: true, enrolments: { where: { studentId: { in: children.map((c) => c.id) }, status: EnrolmentStatus.ENROLLED }, select: { studentId: true } } },
+        select: { id: true, name: true, nameAr: true, days: true, startTime: true, endTime: true, enrolments: { where: { studentId: { in: children.map((c) => c.id) }, status: EnrolmentStatus.ENROLLED }, select: { studentId: true, joinedAt: true } } },
       });
       if (clubs.length) {
         const open = await this.calendar.openDays(school, from, to);
         for (const club of clubs) {
           for (const date of open.filter((d) => club.days.includes(weekday(d)))) {
-            for (const e of club.enrolments) items.push({ kind: 'CLUB', date, start: club.startTime, end: club.endTime, title: club.name, titleAr: club.nameAr, studentId: e.studentId, id: club.id });
+            // From the day the child joined: sessions before it were never theirs.
+            for (const e of club.enrolments) if (date >= localParts(e.joinedAt, school.timezone).date) items.push({ kind: 'CLUB', date, start: club.startTime, end: club.endTime, title: club.name, titleAr: club.nameAr, studentId: e.studentId, id: club.id });
           }
         }
       }
