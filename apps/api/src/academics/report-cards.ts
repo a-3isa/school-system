@@ -10,7 +10,7 @@ import { titled } from '../messaging/shared';
 import { NotificationsService } from '../notifications/notifications';
 import { SchoolCalendar } from '../setup/calendar';
 import { AcademicsAccess } from './access';
-import { Band, bandOf, familyOf, gpaOf, mean, ReportSnapshot, round1 } from './grades';
+import { Band, bandOf, familyOf, gpaOf, mean, ReportSnapshot, shownPercent } from './grades';
 import { percentsFor, ScoreService } from './scores';
 
 const MAX_COMMENT = 600;
@@ -120,10 +120,10 @@ export class ReportCardsService {
     const comments = (card.subjectComments ?? {}) as Record<string, string>;
     const subjects = ctx.subjects.map((s) => {
       const p = percents.get(s.id) ?? null;
-      return { subjectId: s.id, name: s.name, nameAr: s.nameAr, percent: p === null ? null : round1(p), band: p === null ? null : bandOf(p, ctx.bands), comment: comments[s.id] || null, teacher: s.teacher, exact: p };
+      return { subjectId: s.id, name: s.name, nameAr: s.nameAr, percent: p === null ? null : shownPercent(p, ctx.bands), band: p === null ? null : bandOf(p, ctx.bands), comment: comments[s.id] || null, teacher: s.teacher, exact: p };
     });
     const avg = mean(subjects.map((s) => s.exact));
-    const total: ReportSnapshot['overall'] = { percent: avg === null ? null : round1(avg), band: avg === null ? null : bandOf(avg, ctx.bands) };
+    const total: ReportSnapshot['overall'] = { percent: avg === null ? null : shownPercent(avg, ctx.bands), band: avg === null ? null : bandOf(avg, ctx.bands) };
     if (familyOf(ctx.cls.system) === 'AMERICAN') total.gpa = gpaOf(subjects.map((s) => s.band));
     return {
       student: { id: student.id, name: `${student.firstName} ${student.lastName}`, nameAr: student.nameAr, code: student.code, gender: student.gender },
