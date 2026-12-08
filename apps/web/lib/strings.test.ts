@@ -64,4 +64,12 @@ describe('the dashboard’s words', () => {
     // A class kept away for an exam isn't a trip.
     expect(labels['attendance.away']).toBe('Marked a class away');
   });
+
+  it('addresses staff in the polite plural («اتصلوا», «اشتراككم»), never the singular', () => {
+    const singular = /اتصل ب|اشتراكك(?!م)|باقتك(?!م)|مدرستك(?!م)|حسابك(?!م)/;
+    const found = walk(ar)
+      .filter((p) => typeof p.node === 'string' && singular.test(p.node as string))
+      .map((p) => `${p.path}: ${p.node}`);
+    expect(found).toEqual([]);
+  });
 });
